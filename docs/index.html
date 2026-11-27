@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>k3g — Gestor TUI de Clústeres Garage S3 para k3s (tsure.io/*)</title>
+    <meta
+      name="description"
+      content="Herramienta TUI interactiva dependiente de kubectl para desplegar y administrar clústeres de Garage S3 (v2.1.0, lmdb) en k3s con afinidad por agente, migraciones sin pérdida, backup local y contrato tsure.io/*."
+    />
+    <link rel="icon" type="image/jpeg" href="./images/logo.jpeg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a class="brand" href="#inicio">
+          <img class="brand-logo" src="./images/logo.jpeg" alt="Logo de k3g" />
+          <span>k3g</span>
+          <span class="brand-tag">tsure.io/*</span>
+        </a>
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a href="#instalacion">Instalación</a>
+          <a href="#caracteristicas">Características</a>
+          <a href="#recorrido">Recorrido</a>
+          <a href="#contrato">Contrato y Quórum</a>
+          <a href="#atajos">Atajos</a>
+        </nav>
+        <a
+          class="btn btn-secondary btn-sm"
+          href="https://github.com/Tsurematsu/k3g"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub ↗
+        </a>
+      </div>
+    </header>
+
+    <main id="inicio">
+      <!-- Hero + Instalación de primeras junto con acceso al repo -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-logo-wrap">
+            <img class="hero-logo" src="./images/logo.jpeg" alt="Logo de k3g" />
+          </div>
+          <div class="eyebrow">● kubectl local · Garage S3 v2.1.0 · k3s agents · React 19 + Ink 8</div>
+          <h1>
+            Despliega y administra <span class="gradient-text">Garage S3</span> en k3s con afinidad por agente.
+          </h1>
+          <p class="hero-sub">
+            <strong>k3g</strong> es una interfaz TUI interactiva para gestionar almacenamiento de objetos compatible
+            con S3 en tu clúster k3s: un <code>StatefulSet</code> con <code>local-path</code> por réplica, migraciones
+            entre agentes o cambio de replicación sin pérdida, cliente S3 SigV4 integrado, backup local y contrato
+            nativo <code>tsure.io/*</code> con <code>k3access</code>.
+          </p>
+
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/Tsurematsu/k3g"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Ver repositorio en GitHub ↗
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/Tsurematsu/k3g/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Último Release ↗
+            </a>
+            <a class="btn btn-secondary" href="#recorrido">Ver capturas en vivo</a>
+          </div>
+
+          <!-- Instalación rápida de primeras -->
+          <div class="hero-install-box" id="instalacion">
+            <div class="hero-install-header">
+              <div>
+                <div class="section-kicker" style="margin-bottom: 0.2rem;">Instalación y actualización rápida</div>
+                <p class="hero-install-sub">
+                  Binario autocontenido sin Node.js (solo requiere <code>kubectl</code>). El script consulta siempre la
+                  <strong>última versión</strong>, verifica <strong>SHA-256</strong> y <strong>actualiza automáticamente</strong> si ya está instalado.
+                </p>
+              </div>
+              <div class="install-tabs" role="tablist" aria-label="Método de instalación">
+                <button
+                  class="gallery-tab active"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-install-tab="linux"
+                >
+                  Linux (x64) · curl
+                </button>
+                <button
+                  class="gallery-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-install-tab="windows"
+                >
+                  Windows (x64) · PowerShell
+                </button>
+                <button
+                  class="gallery-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-install-tab="source"
+                >
+                  Código fuente (Node 20+)
+                </button>
+              </div>
+            </div>
+
+            <div class="install-panel active" data-install-panel="linux">
+              <div class="commands-grid">
+                <div class="code-panel">
+                  <div class="code-panel-head">
+                    <span>Instalar o actualizar a la última versión (Linux x64)</span>
+                    <button class="copy-btn" type="button" data-copy-target="cmd-linux-curl">Copiar</button>
+                  </div>
+                  <pre id="cmd-linux-curl"><code>curl -fsSL https://tsurematsu.github.io/k3g/install.sh | bash</code></pre>
+                </div>
+
+                <div class="code-panel">
+                  <div class="code-panel-head">
+                    <span>Validar entorno, abrir TUI o forzar reinstalación</span>
+                    <button class="copy-btn" type="button" data-copy-target="cmd-linux-run">Copiar</button>
+                  </div>
+                  <pre id="cmd-linux-run"><code># Validar kubectl, agentes y RBAC sin abrir la TUI
+k3g --check
+
+# Abrir el dashboard interactivo
+k3g
+
+# Reinstalar/forzar actualización en cualquier momento
+curl -fsSL https://tsurematsu.github.io/k3g/install.sh | bash -s -- --force</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="install-panel" data-install-panel="windows">
+              <div class="commands-grid">
+                <div class="code-panel">
+                  <div class="code-panel-head">
+                    <span>Instalar o actualizar vía curl.exe (PowerShell)</span>
+                    <button class="copy-btn" type="button" data-copy-target="cmd-win-curl">Copiar</button>
+                  </div>
+                  <pre id="cmd-win-curl"><code>curl.exe -fsSL https://tsurematsu.github.io/k3g/install.ps1 -o "$env:TEMP\k3g-install.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\k3g-install.ps1"</code></pre>
+                </div>
+
+                <div class="code-panel">
+                  <div class="code-panel-head">
+                    <span>Alternativa en una sola línea (PowerShell irm)</span>
+                    <button class="copy-btn" type="button" data-copy-target="cmd-win-irm">Copiar</button>
+                  </div>
+                  <pre id="cmd-win-irm"><code>irm https://tsurematsu.github.io/k3g/install.ps1 | iex
+
+# Después abre una nueva terminal y ejecuta:
+k3g --check
+k3g</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="install-panel" data-install-panel="source">
+              <div class="commands-grid">
+                <div class="code-panel">
+                  <div class="code-panel-head">
+                    <span>1. Clonar, compilar y abrir la TUI</span>
+                    <button class="copy-btn" type="button" data-copy-target="cmd-install">Copiar</button>
+                  </div>
+                  <pre id="cmd-install"><code>git clone https://github.com/Tsurematsu/k3g.git
+cd k3g
+npm install
+npm run build
+npm start</code></pre>
+                </div>
+
+                <div class="code-panel">
+                  <div class="code-panel-head">
+                    <span>2. Pruebas y empaquetado SEA (Linux + Windows)</span>
+                    <button class="copy-btn" type="button" data-copy-target="cmd-tools">Copiar</button>
+                  </div>
+                  <pre id="cmd-tools"><code># Chequeo Pre-Flight + listado de clústeres sin abrir TUI
+node dist/index.js --check
+
+# Typecheck y pruebas unitarias (19 tests)
+npm run typecheck && npm test
+
+# Generar ejecutables autocontenidos en build/
+npm run build:sea</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="release-bar">
+              <div>
+                <strong>Descarga directa desde GitHub Releases (latest):</strong>
+                <span>Binarios autocontenidos Linux/Windows verificados con SHA-256.</span>
+              </div>
+              <div class="release-links">
+                <a
+                  class="btn btn-secondary btn-sm"
+                  href="https://github.com/Tsurematsu/k3g/releases/latest/download/k3g-linux-x64"
+                >
+                  Linux x64 ↓
+                </a>
+                <a
+                  class="btn btn-secondary btn-sm"
+                  href="https://github.com/Tsurematsu/k3g/releases/latest/download/k3g-win-x64.exe"
+                >
+                  Windows x64 (.exe) ↓
+                </a>
+                <a
+                  class="btn btn-secondary btn-sm"
+                  href="https://github.com/Tsurematsu/k3g/releases/latest/download/SHA256SUMS.txt"
+                >
+                  SHA256SUMS ↓
+                </a>
+                <a
+                  class="btn btn-secondary btn-sm"
+                  href="https://github.com/Tsurematsu/k3g/releases/latest"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Ver Releases ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-pills">
+            <span class="pill">Garage v2.1.0 (lmdb)</span>
+            <span class="pill">Sin operadores ni CRDs</span>
+            <span class="pill">Cliente S3 SigV4 puro</span>
+            <span class="pill">Closed · ClusterIP · NodePort</span>
+            <span class="pill">Migraciones sin pérdida</span>
+            <span class="pill">Compatible con k3access</span>
+          </div>
+
+          <div class="terminal-window">
+            <div class="terminal-bar">
+              <div class="terminal-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="terminal-title">k3g — Dashboard en vivo (clústeres Garage S3 en k3s)</div>
+              <div class="terminal-zoom-hint">Clic para ampliar ⤢</div>
+            </div>
+            <div class="terminal-body" id="hero-zoom-trigger">
+              <img
+                src="./images/dashboard.png"
+                alt="Dashboard principal de k3g mostrando clústeres Garage S3, réplicas, tamaño y modo de exposición"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Características -->
+      <section class="section" id="caracteristicas">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-kicker">Arquitectura</div>
+            <h2>Almacenamiento S3 nativo en k3s sin operadores pesados</h2>
+            <p>
+              Cada réplica de Garage corre como su propio <code>StatefulSet</code> en una zona dedicada con discos
+              <code>local-path</code> independientes, afinidad estricta por agente y control completo desde tu terminal.
+            </p>
+          </div>
+
+          <div class="features-grid">
+            <article class="card">
+              <div class="card-icon">✓</div>
+              <h3>Pre-Flight y despliegue con rollback</h3>
+              <p>
+                Valida <code>kubectl</code>, contexto, agentes worker <code>Ready</code> y permisos RBAC antes de abrir.
+                Al crear un clúster (<code>n</code>), si algo falla a mitad, limpia recursos, PVCs y labels automáticamente.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon green">⇄</div>
+              <h3>Migraciones supervisadas sin pérdida</h3>
+              <p>
+                Mueve pods entre agentes (conectando nodos, aplicando <em>layout</em> y esperando resync) o cambia el
+                factor de replicación creando nueva generación, importando claves y copiando objetos vía S3 SigV4 integrado.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon amber">🔑</div>
+              <h3>Claves, Exposición y Datos de conexión</h3>
+              <p>
+                Cambia en caliente entre <code>Closed</code>, <code>Privado</code> y <code>NodePort-Local</code>, exporta
+                <code>.env</code> y consulta el modal de conexión por bucket con selector de claves, secretos ocultos y copia con <code>Enter</code>.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon red">🗂</div>
+              <h3>Buckets con borrado seguro o forzado</h3>
+              <p>
+                Crea buckets, gestiona permisos <code>R/W/O</code> en modo borrador y elimina incluso buckets con archivos
+                o subidas multiparte incompletas tras advertencia explícita y confirmación por nombre exacto.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon magenta">⚡</div>
+              <h3>Contrato <code>tsure.io/*</code> + <code>k3access</code></h3>
+              <p>
+                Respeta en solo lectura <code>tsure.io/node-selector</code> del namespace, protege los nodos y el namespace
+                con <code>tsure.io/k3g-&lt;id&gt;=true</code> y nunca crea ni borra namespaces ajenos.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon">💾</div>
+              <h3>Backup local y Pausa instantánea</h3>
+              <p>
+                Descarga <code>manifest.json</code> y todos los objetos S3 a <code>./backups/</code> incluso en modo
+                <code>Closed</code> mediante <code>port-forward</code>, o pausa/reanuda clústeres conservando PVCs y datos.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recorrido visual interactivo -->
+      <section class="section" id="recorrido">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-kicker">Recorrido interactivo</div>
+            <h2>La TUI de <code>k3g</code> en acción</h2>
+            <p>
+              Explora las 12 pantallas reales de <code>k3g</code>. Haz clic en cualquier captura para ampliarla a pantalla
+              completa y navega con <code>←</code> / <code>→</code>.
+            </p>
+          </div>
+
+          <div class="gallery-tabs" id="gallery-tabs" role="tablist" aria-label="Pantallas de k3g"></div>
+
+          <div class="gallery-stage">
+            <div class="terminal-window">
+              <div class="terminal-bar">
+                <div class="terminal-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="terminal-title" id="stage-terminal-title">k3g</div>
+                <div class="terminal-zoom-hint">Clic para ampliar ⤢</div>
+              </div>
+              <div class="terminal-body" id="stage-zoom-trigger">
+                <img id="stage-img" src="./images/dashboard.png" alt="Captura de k3g" />
+              </div>
+            </div>
+
+            <aside class="gallery-info">
+              <span class="gallery-badge" id="stage-badge"></span>
+              <h3 id="stage-title"></h3>
+              <p id="stage-desc"></p>
+              <ul class="gallery-points" id="stage-points"></ul>
+            </aside>
+          </div>
+
+          <div class="thumb-strip" id="thumb-strip" aria-label="Miniaturas de capturas"></div>
+        </div>
+      </section>
+
+      <!-- Contrato y Simulador de Quórum / Afinidad -->
+      <section class="section" id="contrato">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-kicker">Contrato tsure.io/* &amp; Replicación</div>
+            <h2>Aislamiento por agente, quórum Garage y compatibilidad con <code>k3access</code></h2>
+            <p>
+              Cada clúster recibe un ID único de 6 caracteres hexadecimales (<code>bd82e4</code>) que amarra cada
+              <code>StatefulSet</code> a su agente destino y protege el namespace en <code>k3access</code>.
+            </p>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <div class="code-panel">
+                <div class="code-panel-head">
+                  <span>k3g-contract.yaml</span>
+                  <span>Node · Namespace · ConfigMap · StatefulSet</span>
+                </div>
+                <pre><code><span class="tok-comment"># 1. Agentes destino (nodeAffinity por réplica)</span>
+<span class="tok-key">tsure.io/k3g-bd82e4</span>: <span class="tok-val">"true"</span>
+
+<span class="tok-comment"># 2. Namespace (bloquea borrado en k3access)</span>
+<span class="tok-warn">tsure.io/k3g-bd82e4</span>: <span class="tok-val">"true"</span>
+
+<span class="tok-comment"># 3. Recursos del clúster Garage (1 StatefulSet por zona)</span>
+<span class="tok-key">metadata</span>:
+  <span class="tok-key">name</span>: <span class="tok-val">garage-media-0</span>
+  <span class="tok-key">labels</span>:
+    <span class="tok-key">tsure.io/k3g</span>: <span class="tok-val">"true"</span>
+    <span class="tok-key">tsure.io/k3g-cluster</span>: <span class="tok-val">"media"</span>
+    <span class="tok-key">tsure.io/k3g-id</span>: <span class="tok-val">"bd82e4"</span>
+<span class="tok-comment"># 4. Metadatos en ConfigMap (sobreviven al modo Closed)</span>
+<span class="tok-key">annotations</span>:
+  <span class="tok-key">tsure.io/k3g-rf</span>: <span class="tok-val">"2"</span>
+  <span class="tok-key">tsure.io/k3g-data-size</span>: <span class="tok-val">"10Gi"</span>
+  <span class="tok-key">tsure.io/k3g-region</span>: <span class="tok-val">"garage"</span></code></pre>
+              </div>
+
+              <div class="note-box">
+                <strong>Sin dolores de cabeza con TLS en red local:</strong> la API S3 de Garage escucha en HTTP plano
+                con autenticación criptográfica <strong>AWS SigV4</strong> (el secreto nunca viaja en texto claro), y el
+                tráfico interno RPC (<code>:3901</code>) entre réplicas va cifrado automáticamente con el
+                <code>rpc_secret</code>. Si expones a Internet, apúntalo con <code>klared</code>.
+              </div>
+            </div>
+
+            <div class="sim-card">
+              <h3>Simulador de Quórum Garage &amp; Afinidad</h3>
+              <p>
+                Comprueba qué agentes habilita <code>k3g</code> según la afinidad de <code>k3access</code> y cómo se
+                comporta el quórum de lectura/escritura según el factor de replicación (RF):
+              </p>
+
+              <div class="sim-toggles">
+                <label class="sim-toggle">
+                  <div class="sim-toggle-text">
+                    <strong>k3s-agent1 disponible (Ready)</strong>
+                    <span>zona-0 · local-path</span>
+                  </div>
+                  <input type="checkbox" id="sim-agent1" checked />
+                </label>
+
+                <label class="sim-toggle">
+                  <div class="sim-toggle-text">
+                    <strong>k3s-agent2 disponible (Ready)</strong>
+                    <span>zona-1 · local-path</span>
+                  </div>
+                  <input type="checkbox" id="sim-agent2" checked />
+                </label>
+
+                <label class="sim-toggle">
+                  <div class="sim-toggle-text">
+                    <strong>k3s-agent3 disponible (Ready)</strong>
+                    <span>zona-2 · local-path</span>
+                  </div>
+                  <input type="checkbox" id="sim-agent3" />
+                </label>
+
+                <label class="sim-toggle">
+                  <div class="sim-toggle-text">
+                    <strong>Afinidad del namespace (k3access)</strong>
+                    <span>tsure.io/node-selector (solo lectura)</span>
+                  </div>
+                  <select id="sim-ns-selector" class="sim-select" aria-label="Afinidad del namespace">
+                    <option value="any">Sin restricción</option>
+                    <option value="k3s-agent1">Solo k3s-agent1</option>
+                    <option value="k3s-agent2">Solo k3s-agent2</option>
+                  </select>
+                </label>
+
+                <label class="sim-toggle">
+                  <div class="sim-toggle-text">
+                    <strong>Factor de replicación (RF)</strong>
+                    <span>Copias peer-to-peer en zonas distintas</span>
+                  </div>
+                  <select id="sim-rf" class="sim-select" aria-label="Factor de replicación">
+                    <option value="1">RF = 1 (1 réplica)</option>
+                    <option value="2" selected>RF = 2 (2 réplicas)</option>
+                    <option value="3">RF = 3 (3 réplicas)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="sim-result" id="sim-result" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Atajos -->
+      <section class="section" id="atajos">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-kicker">Productividad en terminal</div>
+            <h2>Atajos de teclado</h2>
+            <p>
+              En el dashboard principal todas las acciones se lanzan con una tecla; en selectores de cambios,
+              <code>Enter</code> únicamente aplica el borrador pendiente.
+            </p>
+          </div>
+
+          <div class="shortcuts-grid">
+            <div class="shortcut-item"><kbd>↑ / ↓</kbd><span>Seleccionar un clúster Garage en la tabla</span></div>
+            <div class="shortcut-item"><kbd>n</kbd><span>Crear nuevo clúster (wizard de 7 pasos)</span></div>
+            <div class="shortcut-item"><kbd>Enter</kbd><span>Inspeccionar pods, zonas, agentes, IPs y URLs</span></div>
+            <div class="shortcut-item"><kbd>r</kbd><span>Reconfigurar: cambiar RF, agente o tamaño</span></div>
+            <div class="shortcut-item"><kbd>a</kbd><span>Acceso: claves, exposición, .env y datos por bucket</span></div>
+            <div class="shortcut-item"><kbd>k</kbd><span>Buckets: crear, permisos R/W/O y borrado forzado</span></div>
+            <div class="shortcut-item"><kbd>b</kbd><span>Backup local (manifest.json + objetos S3)</span></div>
+            <div class="shortcut-item"><kbd>p</kbd><span>Pausar (escalar a 0) o Reanudar clúster</span></div>
+            <div class="shortcut-item"><kbd>l</kbd><span>Panel de agentes k3s y labels tsure.io/*</span></div>
+            <div class="shortcut-item"><kbd>x</kbd><span>Eliminar clúster (backup opcional + limpieza total)</span></div>
+            <div class="shortcut-item"><kbd>u</kbd><span>Refrescar estado manualmente</span></div>
+            <div class="shortcut-item"><kbd>Q / Esc</kbd><span>Volver del modal o salir de k3g</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <div>
+          <strong>k3g</strong> · Parte del ecosistema k3s junto a
+          <a href="https://tsurematsu.github.io/k3acess/" target="_blank" rel="noopener noreferrer">k3access</a>,
+          <a href="https://tsurematsu.github.io/klared/" target="_blank" rel="noopener noreferrer">klared</a>,
+          <a href="https://tsurematsu.github.io/kpg/" target="_blank" rel="noopener noreferrer">kpg</a> y
+          <a href="https://tsurematsu.github.io/tacl/" target="_blank" rel="noopener noreferrer">tacl</a>.
+        </div>
+        <div>
+          <a href="https://github.com/Tsurematsu/k3g" target="_blank" rel="noopener noreferrer">
+            Repositorio en GitHub ↗
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Lightbox modal -->
+    <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Vista ampliada de captura">
+      <div class="lightbox-inner">
+        <div class="lightbox-top">
+          <div class="lightbox-caption" id="lightbox-caption"></div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-secondary btn-sm" type="button" id="lightbox-prev">← Anterior</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="lightbox-next">Siguiente →</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="lightbox-close">Cerrar (Esc)</button>
+          </div>
+        </div>
+        <div class="lightbox-img-wrap">
+          <img id="lightbox-img" src="" alt="" />
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
