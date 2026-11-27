@@ -138,13 +138,13 @@ Los instaladores detectan automáticamente la última release en GitHub, verific
 **Linux (x64):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Tsurematsu/k3g/main/scripts/install.sh | bash
+curl -fsSL https://tsurematsu.github.io/k3g/install.sh | bash
 ```
 
 **Windows (x64 — PowerShell):**
 
 ```powershell
-curl.exe -fsSL https://raw.githubusercontent.com/Tsurematsu/k3g/main/scripts/install.ps1 -o "$env:TEMP\k3g-install.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\k3g-install.ps1"
+curl.exe -fsSL https://tsurematsu.github.io/k3g/install.ps1 -o "$env:TEMP\k3g-install.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\k3g-install.ps1"
 ```
 
 Una vez instalado:
@@ -243,6 +243,9 @@ stu -e http://<IP-NODO>:<NODEPORT> -r garage --path-style always -b <BUCKET>
 
 ```text
 k3g/
+├── docs/
+│   ├── install.sh                       # Instalador/actualizador Linux x64 publicado en GitHub Pages
+│   └── install.ps1                      # Instalador/actualizador Windows x64 publicado en GitHub Pages
 ├── images/                              # Logo y capturas de pantalla referenciadas en este README
 ├── scripts/
 │   ├── build-sea.mjs                    # Empaquetado binario standalone (esbuild + node --build-sea + SHA256SUMS)
