@@ -1,6 +1,6 @@
 {
   "name": "k3g",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "TUI interactiva para instalar y administrar clústeres de Garage (S3) en k3s con afinidad por agente y contrato tsure.io/*",
   "type": "module",
   "main": "./dist/index.js",
