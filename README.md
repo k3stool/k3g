@@ -131,6 +131,32 @@ Regla de oro del ecosistema: **cada herramienta es dueña exclusiva de sus label
 
 ## Instalación y uso
 
+### Instalación rápida (binario autocontenido, sin Node.js)
+
+Los instaladores detectan automáticamente la última release en GitHub, verifican **SHA-256** (`SHA256SUMS.txt`) y actualizan si se vuelven a ejecutar.
+
+**Linux (x64):**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Tsurematsu/k3g/main/scripts/install.sh | bash
+```
+
+**Windows (x64 — PowerShell):**
+
+```powershell
+curl.exe -fsSL https://raw.githubusercontent.com/Tsurematsu/k3g/main/scripts/install.ps1 -o "$env:TEMP\k3g-install.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\k3g-install.ps1"
+```
+
+Una vez instalado:
+
+```bash
+# Validación Pre-Flight + listado de clústeres sin abrir la TUI
+k3g --check
+
+# Abrir la TUI interactiva
+k3g
+```
+
 ### Desde código fuente (Node.js v20+)
 
 ```bash
@@ -146,12 +172,9 @@ npm run dev
 # 4. Compilar TypeScript y ejecutar la versión compilada
 npm run build
 npm start
-
-# Validación directa con la versión compilada
-node dist/index.js --check
 ```
 
-### Verificación y pruebas
+### Pruebas y empaquetado standalone (SEA)
 
 ```bash
 # Chequeo estricto de tipos TypeScript
@@ -159,6 +182,11 @@ npm run typecheck
 
 # Suite de pruebas unitarias (validación, kubectl, manifiestos, parsers Garage v2.1, SigV4, migraciones y backup)
 npm test
+
+# Generar ejecutables autocontenidos en build/ (k3g-linux-x64, k3g-win-x64.exe y SHA256SUMS.txt)
+npm run build:sea:linux
+npm run build:sea:win
+npm run build:sea
 ```
 
 ---
@@ -216,6 +244,10 @@ stu -e http://<IP-NODO>:<NODEPORT> -r garage --path-style always -b <BUCKET>
 ```text
 k3g/
 ├── images/                              # Logo y capturas de pantalla referenciadas en este README
+├── scripts/
+│   ├── build-sea.mjs                    # Empaquetado binario standalone (esbuild + node --build-sea + SHA256SUMS)
+│   ├── install.sh                       # Instalador/actualizador Linux x64 con verificación SHA-256
+│   └── install.ps1                      # Instalador/actualizador Windows x64 con verificación SHA-256
 ├── src/
 │   ├── index.tsx                        # Pantalla alterna + flags --check y --help
 │   ├── App.tsx                          # Orquestador PreFlight -> Dashboard
