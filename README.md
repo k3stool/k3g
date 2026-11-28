@@ -138,13 +138,13 @@ Los instaladores detectan automáticamente la última release en GitHub, verific
 **Linux (x64):**
 
 ```bash
-curl -fsSL https://tsurematsu.github.io/k3g/install.sh | bash
+curl -fsSL https://k3stool.github.io/k3g/install.sh | bash
 ```
 
 **Windows (x64 — PowerShell):**
 
 ```powershell
-curl.exe -fsSL https://tsurematsu.github.io/k3g/install.ps1 -o "$env:TEMP\k3g-install.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\k3g-install.ps1"
+curl.exe -fsSL https://k3stool.github.io/k3g/install.ps1 -o "$env:TEMP\k3g-install.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\k3g-install.ps1"
 ```
 
 Una vez instalado:

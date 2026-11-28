@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO="Tsurematsu/k3g"
+REPO="k3stool/k3g"
 BIN_NAME="k3g"
 ASSET_NAME="k3g-linux-x64"
 FORCE="false"

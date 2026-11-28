@@ -7,7 +7,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$Repo = 'Tsurematsu/k3g'
+$Repo = 'k3stool/k3g'
 $BinName = 'k3g.exe'
 $AssetName = 'k3g-win-x64.exe'
 
